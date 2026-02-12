@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { Navigation } from '@/components/shared/Navigation';
 import { Footer } from '@/components/shared/Footer';
@@ -41,7 +42,9 @@ export default function PropertiesHome() {
             </div>
             
             {/* Search Bar */}
-            <PropertySearch />
+            <Suspense fallback={<div className="h-48 bg-white/10 animate-pulse" />}>
+              <PropertySearch />
+            </Suspense>
           </div>
         </section>
 
