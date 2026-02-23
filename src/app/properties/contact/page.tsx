@@ -1,13 +1,16 @@
 import { Navigation } from '@/components/shared/Navigation';
 import { Footer } from '@/components/shared/Footer';
 import { LeadForm } from '@/components/shared/LeadForm';
+import { getPropertiesContactCMS } from '@/lib/cms';
 
 export const metadata = {
   title: 'Contact Us | Canterra Properties',
   description: 'Get in touch with Canterra Properties for exceptional residential and commercial real estate opportunities.',
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const cmsContent = await getPropertiesContactCMS();
+
   return (
     <>
       <Navigation variant="properties" />
@@ -17,12 +20,14 @@ export default function ContactPage() {
         <section className="py-20 md:py-28 bg-charcoal">
           <div className="container-custom">
             <div className="max-w-3xl">
-              <span className="text-orange text-sm font-medium tracking-wider uppercase mb-4 block">Contact Us</span>
+              <span className="text-orange text-sm font-medium tracking-wider uppercase mb-4 block">
+                {cmsContent?.hero_badge || 'Contact Us'}
+              </span>
               <h1 className="text-white text-4xl md:text-5xl mb-6">
-                Let&apos;s Find Your Perfect Property
+                {cmsContent?.hero_title || "Let's Find Your Perfect Property"}
               </h1>
               <p className="text-white/60 text-lg leading-relaxed">
-                Whether you&apos;re buying, selling, or simply exploring options, our team is ready to assist you in finding the perfect property.
+                {cmsContent?.hero_description || "Whether you're buying, selling, or simply exploring options, our team is ready to assist you in finding the perfect property."}
               </p>
             </div>
           </div>
@@ -34,48 +39,58 @@ export default function ContactPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
               {/* Contact Info */}
               <div className="lg:col-span-1">
-                <h2 className="text-charcoal text-2xl mb-8">Get in Touch</h2>
+                <h2 className="text-charcoal text-2xl mb-8">
+                  {cmsContent?.section_title || 'Get in Touch'}
+                </h2>
                 
                 <div className="space-y-8">
                   <div>
-                    <h3 className="text-charcoal font-medium mb-2">Sales Office</h3>
-                    <p className="text-charcoal/60 text-sm leading-relaxed">
-                      123 Architecture Avenue<br />
-                      Suite 500<br />
-                      New York, NY 10001
+                    <h3 className="text-charcoal font-medium mb-2">
+                      {cmsContent?.office_title || 'Sales Office'}
+                    </h3>
+                    <p className="text-charcoal/60 text-sm leading-relaxed whitespace-pre-line">
+                      {cmsContent?.office_address || '123 Architecture Avenue\nSuite 500\nNew York, NY 10001'}
                     </p>
                   </div>
                   
                   <div>
-                    <h3 className="text-charcoal font-medium mb-2">Phone</h3>
+                    <h3 className="text-charcoal font-medium mb-2">
+                      {cmsContent?.phone_title || 'Phone'}
+                    </h3>
                     <p className="text-charcoal/60 text-sm">
-                      Sales: +1 (555) 123-4567<br />
-                      General: +1 (555) 123-4568
+                      Sales: {cmsContent?.phone_sales || '+1 (555) 123-4567'}<br />
+                      General: {cmsContent?.phone_general || '+1 (555) 123-4568'}
                     </p>
                   </div>
                   
                   <div>
-                    <h3 className="text-charcoal font-medium mb-2">Email</h3>
+                    <h3 className="text-charcoal font-medium mb-2">
+                      {cmsContent?.email_title || 'Email'}
+                    </h3>
                     <p className="text-charcoal/60 text-sm">
-                      Sales: sales@canterraproperties.com<br />
-                      Info: info@canterraproperties.com
+                      Sales: {cmsContent?.email_sales || 'sales@canterraproperties.com'}<br />
+                      Info: {cmsContent?.email_info || 'info@canterraproperties.com'}
                     </p>
                   </div>
                   
                   <div>
-                    <h3 className="text-charcoal font-medium mb-2">Office Hours</h3>
+                    <h3 className="text-charcoal font-medium mb-2">
+                      {cmsContent?.hours_title || 'Office Hours'}
+                    </h3>
                     <p className="text-charcoal/60 text-sm">
-                      Monday - Friday: 9:00 AM - 7:00 PM<br />
-                      Saturday: 10:00 AM - 5:00 PM<br />
-                      Sunday: By Appointment
+                      {cmsContent?.hours_weekday || 'Monday - Friday: 9:00 AM - 7:00 PM'}<br />
+                      {cmsContent?.hours_saturday || 'Saturday: 10:00 AM - 5:00 PM'}<br />
+                      {cmsContent?.hours_sunday || 'Sunday: By Appointment'}
                     </p>
                   </div>
                 </div>
                 
                 <div className="mt-12 pt-8 border-t border-light-clay">
-                  <h3 className="text-charcoal font-medium mb-4">Private Viewings</h3>
+                  <h3 className="text-charcoal font-medium mb-4">
+                    {cmsContent?.viewing_title || 'Private Viewings'}
+                  </h3>
                   <p className="text-charcoal/60 text-sm mb-4">
-                    Schedule a private viewing of any property at your convenience. Our team will arrange everything.
+                    {cmsContent?.viewing_description || 'Schedule a private viewing of any property at your convenience. Our team will arrange everything.'}
                   </p>
                 </div>
               </div>
@@ -83,9 +98,11 @@ export default function ContactPage() {
               {/* Contact Form */}
               <div className="lg:col-span-2">
                 <div className="bg-light-clay/20 p-8 md:p-12">
-                  <h2 className="text-charcoal text-2xl mb-2">Send Us a Message</h2>
+                  <h2 className="text-charcoal text-2xl mb-2">
+                    {cmsContent?.form_title || 'Send Us a Message'}
+                  </h2>
                   <p className="text-charcoal/60 text-sm mb-8">
-                    Tell us about your property requirements and a member of our team will be in touch within 24 hours.
+                    {cmsContent?.form_description || 'Tell us about your property requirements and a member of our team will be in touch within 24 hours.'}
                   </p>
                   <LeadForm />
                 </div>

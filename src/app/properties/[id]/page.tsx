@@ -4,21 +4,36 @@ import { Navigation } from '@/components/shared/Navigation';
 import { Footer } from '@/components/shared/Footer';
 import { LeadForm } from '@/components/shared/LeadForm';
 import { FourCsIcon } from '@/components/icons/FourCsIcon';
-import { getPropertyById, formatPrice, properties } from '@/lib/properties';
+import { getPropertyByIdFromDb, getPropertyById, formatPrice, getPublicProperties, properties } from '@/lib/properties';
 
 interface PropertyPageProps {
   params: Promise<{ id: string }>;
 }
 
 export async function generateStaticParams() {
-  return properties.map((property) => ({
+  // Fetch from database for dynamic generation
+  const dbProperties = await getPublicProperties();
+  if (dbProperties.length > 0) {
+    return dbProperties.slice(0, 10).map((property) => ({
+      id: property.id,
+    }));
+  }
+  
+  // Fallback to static properties
+  return properties.slice(0, 10).map((property) => ({
     id: property.id,
   }));
 }
 
 export async function generateMetadata({ params }: PropertyPageProps) {
   const { id } = await params;
-  const property = getPropertyById(id);
+  
+  // Try database first
+  let property = await getPropertyByIdFromDb(id);
+  if (!property) {
+    // Fallback to static
+    property = getPropertyById(id) || null;
+  }
   
   if (!property) {
     return {
@@ -34,7 +49,13 @@ export async function generateMetadata({ params }: PropertyPageProps) {
 
 export default async function PropertyPage({ params }: PropertyPageProps) {
   const { id } = await params;
-  const property = getPropertyById(id);
+  
+  // Try database first
+  let property = await getPropertyByIdFromDb(id);
+  if (!property) {
+    // Fallback to static
+    property = getPropertyById(id) || null;
+  }
 
   if (!property) {
     notFound();
@@ -116,7 +137,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     </svg>
-                    {property.address}, {property.city}, {property.state} {property.zipCode}
+                    {property.address}, {property.city}, {property.state} {(property as any).zipCode || (property as any).zip_code}
                   </p>
                   
                   <div className="flex flex-wrap items-center gap-6">
@@ -158,8 +179,8 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                 <div className="mb-8 pb-8 border-b border-light-clay">
                   <h2 className="text-charcoal text-xl mb-6">Features</h2>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {property.features.map((feature) => (
-                      <li key={feature} className="flex items-center gap-3 text-charcoal/70">
+                    {property.features.map((feature, index) => (
+                      <li key={`feature-${index}`} className="flex items-center gap-3 text-charcoal/70">
                         <svg className="w-5 h-5 text-orange flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>
@@ -170,16 +191,18 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                 </div>
 
                 {/* Amenities */}
-                <div className="mb-8">
-                  <h2 className="text-charcoal text-xl mb-6">Amenities</h2>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                    {property.amenities.map((amenity) => (
-                      <div key={amenity} className="bg-light-clay/30 p-4 text-center">
-                        <span className="text-charcoal/70 text-sm">{amenity}</span>
-                      </div>
-                    ))}
+                {property.amenities && property.amenities.length > 0 && (
+                  <div className="mb-8">
+                    <h2 className="text-charcoal text-xl mb-6">Amenities</h2>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                      {property.amenities.map((amenity: any) => (
+                        <div key={amenity.id || amenity} className="bg-light-clay/30 p-4 text-center">
+                          <span className="text-charcoal/70 text-sm">{amenity.name || amenity}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Property Details */}
                 <div className="bg-light-clay/30 p-6">
@@ -195,7 +218,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                     </div>
                     <div>
                       <span className="text-charcoal/50 text-sm block mb-1">Year Built</span>
-                      <span className="text-charcoal">{property.yearBuilt}</span>
+                      <span className="text-charcoal">{(property as any).yearBuilt || (property as any).year_built}</span>
                     </div>
                     <div>
                       <span className="text-charcoal/50 text-sm block mb-1">Square Feet</span>

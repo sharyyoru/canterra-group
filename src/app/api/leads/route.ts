@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { supabase } from '@/lib/supabaseClient';
 
 export interface Lead {
   id: string;
@@ -35,39 +36,54 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const lead: Lead = {
-      id: crypto.randomUUID(),
-      firstName,
-      lastName,
-      email,
-      phone: phone || undefined,
-      interest: interest || undefined,
-      message: message || undefined,
-      propertyId: propertyId || undefined,
-      propertyTitle: propertyTitle || undefined,
+    // Save to Supabase
+    const leadData = {
+      first_name: firstName,
+      last_name: lastName,
+      email: email,
+      phone: phone || null,
+      interest: interest || null,
+      message: message || null,
+      property_id: propertyId || null,
+      property_title: propertyTitle || null,
       source: source || 'website',
-      createdAt: new Date().toISOString(),
+      status: 'new',
     };
 
-    // In production, save to database (MySQL/Supabase)
-    // For now, log the lead
-    console.log('New lead received:', lead);
+    const { data, error } = await supabase
+      .from('leads')
+      .insert([leadData]);
 
-    // TODO: Implement database storage
-    // Example with Supabase:
-    // const { data, error } = await supabase.from('leads').insert(lead);
-    
-    // Example with MySQL:
-    // await db.query('INSERT INTO leads SET ?', lead);
+    if (error) {
+      console.error('Supabase error inserting lead:', {
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+        code: error.code,
+      });
+      return NextResponse.json(
+        { 
+          error: 'Failed to submit lead',
+          details: error.message || 'Unknown error'
+        },
+        { status: 500 }
+      );
+    }
+
+    const leadId = crypto.randomUUID();
+    console.log('New lead saved:', leadId, email);
 
     return NextResponse.json(
-      { success: true, message: 'Lead submitted successfully', leadId: lead.id },
+      { success: true, message: 'Lead submitted successfully', leadId: leadId },
       { status: 201 }
     );
   } catch (error) {
     console.error('Error processing lead:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { 
+        error: 'Internal server error',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      },
       { status: 500 }
     );
   }

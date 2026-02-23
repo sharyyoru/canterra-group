@@ -5,17 +5,50 @@ import { Footer } from '@/components/shared/Footer';
 import { PropertyCard } from '@/components/properties/PropertyCard';
 import { PropertySearch } from '@/components/properties/PropertySearch';
 import { FourCsIcon } from '@/components/icons/FourCsIcon';
-import { properties } from '@/lib/properties';
+import { getFeaturedProperties, getPublicProperties } from '@/lib/properties';
 
 export const metadata = {
   title: 'Canterra Properties | Exceptional Real Estate',
   description: 'Discover exceptional residential and commercial properties curated with the highest standards of quality by Canterra Properties.',
 };
 
-export default function PropertiesHome() {
-  const featuredProperties = properties.filter((p) => p.featured);
-  const recentProperties = properties.slice(0, 6);
+async function FeaturedPropertiesList() {
+  const featuredProperties = await getFeaturedProperties();
 
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {featuredProperties.length > 0 ? (
+        featuredProperties.map((property) => (
+          <PropertyCard key={property.id} property={property} />
+        ))
+      ) : (
+        <div className="col-span-full text-center py-12">
+          <p className="text-charcoal/60">No featured properties available at the moment.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+async function RecentPropertiesList() {
+  const allProperties = await getPublicProperties();
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {allProperties.length > 0 ? (
+        allProperties.slice(0, 6).map((property) => (
+          <PropertyCard key={property.id} property={property} />
+        ))
+      ) : (
+        <div className="col-span-full text-center py-12">
+          <p className="text-charcoal/60">No properties available at the moment.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default async function PropertiesHome() {
   return (
     <>
       <Navigation variant="properties" />
@@ -64,11 +97,13 @@ export default function PropertiesHome() {
               </Link>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {featuredProperties.map((property) => (
-                <PropertyCard key={property.id} property={property} />
+            <Suspense fallback={<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="aspect-[4/3] bg-light-clay/30 animate-pulse" />
               ))}
-            </div>
+            </div>}>
+              <FeaturedPropertiesList />
+            </Suspense>
           </div>
         </section>
 
@@ -129,11 +164,13 @@ export default function PropertiesHome() {
               </Link>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {recentProperties.map((property) => (
-                <PropertyCard key={property.id} property={property} />
+            <Suspense fallback={<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="aspect-[4/3] bg-light-clay/30 animate-pulse" />
               ))}
-            </div>
+            </div>}>
+              <RecentPropertiesList />
+            </Suspense>
           </div>
         </section>
 

@@ -1,19 +1,40 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { getPublicProperties } from '@/lib/properties';
 
 export function PropertySearch() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [locationOptions, setLocationOptions] = useState<string[]>([]);
+  const [isLoadingLocations, setIsLoadingLocations] = useState(true);
   
   const [filters, setFilters] = useState({
     search: searchParams.get('search') || '',
     type: searchParams.get('type') || 'all',
+    location: searchParams.get('location') || 'all',
     minPrice: searchParams.get('minPrice') || '',
     maxPrice: searchParams.get('maxPrice') || '',
     bedrooms: searchParams.get('bedrooms') || '',
   });
+
+  // Fetch location options from database
+  useEffect(() => {
+    async function fetchLocations() {
+      try {
+        const properties = await getPublicProperties();
+        const locations = Array.from(new Set(properties.map((p) => p.city))).sort() as string[];
+        setLocationOptions(locations);
+      } catch (error) {
+        console.error('Error fetching locations:', error);
+      } finally {
+        setIsLoadingLocations(false);
+      }
+    }
+
+    fetchLocations();
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,6 +42,7 @@ export function PropertySearch() {
     const params = new URLSearchParams();
     if (filters.search) params.set('search', filters.search);
     if (filters.type && filters.type !== 'all') params.set('type', filters.type);
+    if (filters.location && filters.location !== 'all') params.set('location', filters.location);
     if (filters.minPrice) params.set('minPrice', filters.minPrice);
     if (filters.maxPrice) params.set('maxPrice', filters.maxPrice);
     if (filters.bedrooms) params.set('bedrooms', filters.bedrooms);
@@ -37,7 +59,7 @@ export function PropertySearch() {
 
   return (
     <form onSubmit={handleSearch} className="bg-white p-6 md:p-8 shadow-lg">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
         {/* Search */}
         <div className="lg:col-span-2">
           <label htmlFor="search" className="block text-sm text-charcoal/70 mb-2">
@@ -69,6 +91,27 @@ export function PropertySearch() {
             <option value="all">All Types</option>
             <option value="residential">Residential</option>
             <option value="commercial">Commercial</option>
+          </select>
+        </div>
+
+        {/* Location */}
+        <div>
+          <label htmlFor="location" className="block text-sm text-charcoal/70 mb-2">
+            Location / District
+          </label>
+          <select
+            id="location"
+            name="location"
+            value={filters.location}
+            onChange={handleChange}
+            className="w-full px-4 py-3 bg-light-clay/30 border border-light-clay focus:border-charcoal outline-none transition-colors duration-300 text-charcoal"
+          >
+            <option value="all">All Locations</option>
+            {locationOptions.map((location) => (
+              <option key={location} value={location}>
+                {location}
+              </option>
+            ))}
           </select>
         </div>
         

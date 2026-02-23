@@ -1,15 +1,28 @@
 import { Navigation } from '@/components/shared/Navigation';
 import { Footer } from '@/components/shared/Footer';
 import { PropertyCard } from '@/components/properties/PropertyCard';
-import { properties } from '@/lib/properties';
+import { getCategoriesByType, filterPropertiesByTypeAndCategory } from '@/lib/properties';
+import { CategoryFilter } from '@/components/properties/CategoryFilter';
 
 export const metadata = {
   title: 'Residential Properties | Canterra Properties',
   description: 'Discover exceptional residential properties including luxury apartments, townhouses, and penthouses from Canterra Properties.',
 };
 
-export default function ResidentialPage() {
-  const residentialProperties = properties.filter((p) => p.type === 'residential');
+interface ResidentialPageProps {
+  searchParams: Promise<{
+    category?: string;
+  }>;
+}
+
+export default async function ResidentialPage({ searchParams }: ResidentialPageProps) {
+  const params = await searchParams;
+  const category = params.category;
+  
+  const [residentialProperties, categories] = await Promise.all([
+    filterPropertiesByTypeAndCategory('residential', category),
+    getCategoriesByType('residential'),
+  ]);
 
   return (
     <>
@@ -34,20 +47,7 @@ export default function ResidentialPage() {
         {/* Filter */}
         <section className="py-8 bg-white border-b border-light-clay">
           <div className="container-custom">
-            <div className="flex flex-wrap gap-4">
-              {['All', 'Penthouse', 'Townhouse', 'Apartment', 'Loft', 'Duplex'].map((filter) => (
-                <button
-                  key={filter}
-                  className={`px-6 py-2 text-sm tracking-wide transition-colors duration-300 ${
-                    filter === 'All'
-                      ? 'bg-charcoal text-white'
-                      : 'border border-light-clay text-charcoal/60 hover:border-charcoal hover:text-charcoal'
-                  }`}
-                >
-                  {filter}
-                </button>
-              ))}
-            </div>
+            <CategoryFilter categories={categories} type="residential" />
           </div>
         </section>
 

@@ -1,15 +1,28 @@
 import { Navigation } from '@/components/shared/Navigation';
 import { Footer } from '@/components/shared/Footer';
 import { PropertyCard } from '@/components/properties/PropertyCard';
-import { properties } from '@/lib/properties';
+import { getCategoriesByType, filterPropertiesByTypeAndCategory } from '@/lib/properties';
+import { CategoryFilter } from '@/components/properties/CategoryFilter';
 
 export const metadata = {
   title: 'Commercial Properties | Canterra Properties',
   description: 'Discover exceptional commercial properties including office spaces, retail locations, and mixed-use developments from Canterra Properties.',
 };
 
-export default function CommercialPage() {
-  const commercialProperties = properties.filter((p) => p.type === 'commercial');
+interface CommercialPageProps {
+  searchParams: Promise<{
+    category?: string;
+  }>;
+}
+
+export default async function CommercialPage({ searchParams }: CommercialPageProps) {
+  const params = await searchParams;
+  const category = params.category;
+  
+  const [commercialProperties, categories] = await Promise.all([
+    filterPropertiesByTypeAndCategory('commercial', category),
+    getCategoriesByType('commercial'),
+  ]);
 
   return (
     <>
@@ -34,20 +47,7 @@ export default function CommercialPage() {
         {/* Filter */}
         <section className="py-8 bg-white border-b border-light-clay">
           <div className="container-custom">
-            <div className="flex flex-wrap gap-4">
-              {['All', 'Office', 'Retail', 'Gallery', 'Mixed-Use'].map((filter) => (
-                <button
-                  key={filter}
-                  className={`px-6 py-2 text-sm tracking-wide transition-colors duration-300 ${
-                    filter === 'All'
-                      ? 'bg-charcoal text-white'
-                      : 'border border-light-clay text-charcoal/60 hover:border-charcoal hover:text-charcoal'
-                  }`}
-                >
-                  {filter}
-                </button>
-              ))}
-            </div>
+            <CategoryFilter categories={categories} type="commercial" />
           </div>
         </section>
 

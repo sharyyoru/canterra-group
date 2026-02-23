@@ -13,6 +13,10 @@ A modern Next.js website for Canterra Group featuring two sub-brands: **Canterra
 
 **Voice:** Quality, meticulous attention to detail, and a commitment to excellence.
 
+Detailed standards are documented in:
+- [BRAND_GUIDELINES_MANAGEMENT.md](./BRAND_GUIDELINES_MANAGEMENT.md)
+- [BRAND_GUIDELINES_PROPERTIES.md](./BRAND_GUIDELINES_PROPERTIES.md)
+
 ## Project Structure
 
 ```

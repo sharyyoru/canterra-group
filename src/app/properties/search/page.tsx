@@ -3,7 +3,8 @@ import { Navigation } from '@/components/shared/Navigation';
 import { Footer } from '@/components/shared/Footer';
 import { PropertyCard } from '@/components/properties/PropertyCard';
 import { PropertySearch } from '@/components/properties/PropertySearch';
-import { properties, filterProperties } from '@/lib/properties';
+import { filterPropertiesPublic, getPublicProperties } from '@/lib/properties';
+import { SortSelector } from '@/components/properties/SortSelector';
 
 export const metadata = {
   title: 'Search Properties | Canterra Properties',
@@ -14,24 +15,48 @@ interface SearchPageProps {
   searchParams: Promise<{
     search?: string;
     type?: string;
+    location?: string;
     minPrice?: string;
     maxPrice?: string;
     bedrooms?: string;
+    sort?: string;
   }>;
 }
 
 async function PropertyResults({ searchParams }: SearchPageProps) {
   const params = await searchParams;
   
-  const filteredProperties = filterProperties({
-    type: params.type,
+  const filteredProperties = await filterPropertiesPublic({
+    type: params.type && params.type !== 'all' ? params.type : undefined,
+    city: params.location && params.location !== 'all' ? params.location : undefined,
     minPrice: params.minPrice ? parseInt(params.minPrice) : undefined,
     maxPrice: params.maxPrice ? parseInt(params.maxPrice) : undefined,
     bedrooms: params.bedrooms ? parseInt(params.bedrooms) : undefined,
     search: params.search,
   });
 
-  const hasFilters = params.search || params.type || params.minPrice || params.maxPrice || params.bedrooms;
+  // Apply sorting
+  let sortedProperties = [...filteredProperties];
+  const sortBy = params.sort || 'newest';
+  
+  switch (sortBy) {
+    case 'price-high':
+      sortedProperties.sort((a, b) => b.price - a.price);
+      break;
+    case 'price-low':
+      sortedProperties.sort((a, b) => a.price - b.price);
+      break;
+    case 'sqft':
+      sortedProperties.sort((a, b) => b.sqft - a.sqft);
+      break;
+    case 'newest':
+    default:
+      // Already ordered by created_at descending from database
+      break;
+  }
+
+  const hasFilters = params.search || params.type || params.location || params.minPrice || params.maxPrice || params.bedrooms;
+  const allProperties = await getPublicProperties();
 
   return (
     <>
@@ -41,25 +66,17 @@ async function PropertyResults({ searchParams }: SearchPageProps) {
           {hasFilters ? (
             <>Showing <span className="text-charcoal font-medium">{filteredProperties.length}</span> properties</>
           ) : (
-            <>Showing all <span className="text-charcoal font-medium">{properties.length}</span> properties</>
+            <>Showing all <span className="text-charcoal font-medium">{allProperties.length}</span> properties</>
           )}
         </p>
         
-        <div className="flex items-center gap-4">
-          <span className="text-charcoal/50 text-sm">Sort by:</span>
-          <select className="px-4 py-2 bg-white border border-light-clay focus:border-charcoal outline-none transition-colors duration-300 text-charcoal text-sm">
-            <option>Price: High to Low</option>
-            <option>Price: Low to High</option>
-            <option>Newest First</option>
-            <option>Square Feet</option>
-          </select>
-        </div>
+        <SortSelector currentSort={params.sort} />
       </div>
 
       {/* Results Grid */}
-      {filteredProperties.length > 0 ? (
+      {sortedProperties.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredProperties.map((property) => (
+          {sortedProperties.map((property) => (
             <PropertyCard key={property.id} property={property} />
           ))}
         </div>

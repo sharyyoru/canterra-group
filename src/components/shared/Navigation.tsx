@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 import { FourCsIcon } from '../icons/FourCsIcon';
 
 interface NavigationProps {
@@ -10,6 +11,7 @@ interface NavigationProps {
 
 export function Navigation({ variant = 'group' }: NavigationProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { language, toggleLanguage } = useLanguage();
 
   const getNavLinks = () => {
     switch (variant) {
@@ -19,6 +21,7 @@ export function Navigation({ variant = 'group' }: NavigationProps) {
           { href: '/properties/search', label: 'Search Properties' },
           { href: '/properties/residential', label: 'Residential' },
           { href: '/properties/commercial', label: 'Commercial' },
+          { href: '/properties/team', label: 'Our Team' },
           { href: '/properties/contact', label: 'Contact' },
         ];
       case 'management':
@@ -79,6 +82,14 @@ export function Navigation({ variant = 'group' }: NavigationProps) {
                 Get in Touch
               </Link>
             )}
+            {/* Language Toggle */}
+            <button
+              onClick={toggleLanguage}
+              className="ml-2 px-3 py-1 rounded border border-orange text-orange hover:bg-orange hover:text-white transition-colors duration-300 text-sm font-medium"
+              aria-label="Toggle language"
+            >
+              {language === 'en' ? 'العربية' : 'English'}
+            </button>
           </div>
 
           {/* Mobile Menu Button */}
@@ -109,6 +120,16 @@ export function Navigation({ variant = 'group' }: NavigationProps) {
                   {link.label}
                 </Link>
               ))}
+              {/* Mobile Language Toggle */}
+              <button
+                onClick={() => {
+                  toggleLanguage();
+                  setIsMenuOpen(false);
+                }}
+                className="mt-2 px-3 py-2 rounded border border-orange text-orange hover:bg-orange hover:text-white transition-colors duration-300 text-sm font-medium w-full"
+              >
+                {language === 'en' ? 'العربية' : 'English'}
+              </button>
             </div>
           </div>
         )}

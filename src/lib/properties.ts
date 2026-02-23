@@ -1,25 +1,42 @@
+import { supabase } from './supabaseClient';
+
+export interface PropertyImage {
+  id: string;
+  property_id: string;
+  image_url: string;
+  caption?: string | null;
+  display_order: number;
+  created_at?: string;
+}
+
 export interface Property {
   id: string;
   title: string;
   address: string;
   city: string;
   state: string;
-  zipCode: string;
+  zip_code?: string;
+  zipCode?: string;
   price: number;
   type: 'residential' | 'commercial';
   category: string;
-  bedrooms?: number;
-  bathrooms?: number;
+  bedrooms?: number | null;
+  bathrooms?: number | null;
   sqft: number;
   description: string;
   features: string[];
-  amenities: string[];
-  images: string[];
+  amenities?: any[];
+  images?: string[] | PropertyImage[];
+  image_urls?: string[];
   featured: boolean;
   status: 'available' | 'pending' | 'sold';
-  yearBuilt: number;
+  year_built?: number | null;
+  yearBuilt?: number;
+  created_at?: string;
+  updated_at?: string;
 }
 
+// Fallback static properties data
 export const properties: Property[] = [
   {
     id: '1',
@@ -194,12 +211,174 @@ export function formatPrice(price: number): string {
   }).format(price);
 }
 
+/**
+ * Fetch all public (available) properties from the database
+ */
+export async function getPublicProperties(): Promise<Property[]> {
+  const { data, error } = await supabase
+    .from('properties')
+    .select('*, property_images (id, image_url, caption, display_order)')
+    .eq('status', 'available')
+    .order('created_at', { ascending: false })
+    .order('display_order', { ascending: true, foreignTable: 'property_images' });
+
+  if (error) {
+    console.error('Error fetching properties:', error);
+    return [];
+  }
+
+  return (data || []).map((property: any) => ({
+    ...property,
+    zipCode: property.zip_code,
+    yearBuilt: property.year_built,
+    image_urls: (property.property_images || []).map((img: PropertyImage) => img.image_url),
+  }));
+}
+
+/**
+ * Fetch a single property by ID
+ */
+export async function getPropertyByIdFromDb(id: string): Promise<Property | null> {
+  const { data, error } = await supabase
+    .from('properties')
+    .select('*, property_images (id, image_url, caption, display_order)')
+    .eq('id', id)
+    .eq('status', 'available')
+    .single();
+
+  if (error) {
+    console.error('Error fetching property:', error);
+    return null;
+  }
+
+  return {
+    ...data,
+    zipCode: data.zip_code,
+    yearBuilt: data.year_built,
+    image_urls: (data.property_images || []).map((img: PropertyImage) => img.image_url),
+  };
+}
+
+/**
+ * Fetch featured properties
+ */
+export async function getFeaturedProperties(): Promise<Property[]> {
+  const { data, error } = await supabase
+    .from('properties')
+    .select('*, property_images (id, image_url, caption, display_order)')
+    .eq('status', 'available')
+    .eq('featured', true)
+    .order('created_at', { ascending: false })
+    .order('display_order', { ascending: true, foreignTable: 'property_images' });
+
+  if (error) {
+    console.error('Error fetching featured properties:', error);
+    return [];
+  }
+
+  return (data || []).map((property: any) => ({
+    ...property,
+    zipCode: property.zip_code,
+    yearBuilt: property.year_built,
+    image_urls: (property.property_images || []).map((img: PropertyImage) => img.image_url),
+  }));
+}
+
+/**
+ * Fetch properties by type
+ */
+export async function getPropertiesByType(type: 'residential' | 'commercial'): Promise<Property[]> {
+  const { data, error } = await supabase
+    .from('properties')
+    .select('*, property_images (id, image_url, caption, display_order)')
+    .eq('status', 'available')
+    .eq('type', type)
+    .order('created_at', { ascending: false })
+    .order('display_order', { ascending: true, foreignTable: 'property_images' });
+
+  if (error) {
+    console.error('Error fetching properties by type:', error);
+    return [];
+  }
+
+  return (data || []).map((property: any) => ({
+    ...property,
+    zipCode: property.zip_code,
+    yearBuilt: property.year_built,
+    image_urls: (property.property_images || []).map((img: PropertyImage) => img.image_url),
+  }));
+}
+
+/**
+ * Filter public properties
+ */
+export async function filterPropertiesPublic(filters: {
+  type?: string;
+  city?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  bedrooms?: number;
+  search?: string;
+}): Promise<Property[]> {
+  let query = supabase
+    .from('properties')
+    .select('*, property_images (id, image_url, caption, display_order)')
+    .eq('status', 'available');
+
+  if (filters.type && filters.type !== 'all') {
+    query = query.eq('type', filters.type);
+  }
+
+  if (filters.city && filters.city !== 'all') {
+    query = query.eq('city', filters.city);
+  }
+
+  if (filters.minPrice) {
+    query = query.gte('price', filters.minPrice);
+  }
+
+  if (filters.maxPrice) {
+    query = query.lte('price', filters.maxPrice);
+  }
+
+  if (filters.bedrooms) {
+    query = query.gte('bedrooms', filters.bedrooms);
+  }
+
+  if (filters.search) {
+    query = query.or(
+      `title.ilike.%${filters.search}%,address.ilike.%${filters.search}%,city.ilike.%${filters.search}%,description.ilike.%${filters.search}%`
+    );
+  }
+
+  const { data, error } = await query.order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Error filtering properties:', error);
+    return [];
+  }
+
+  return (data || []).map((property: any) => ({
+    ...property,
+    zipCode: property.zip_code,
+    yearBuilt: property.year_built,
+    image_urls: (property.property_images || []).map((img: PropertyImage) => img.image_url),
+  }));
+}
+
+/**
+ * Fallback: Get property by ID from static array
+ */
 export function getPropertyById(id: string): Property | undefined {
   return properties.find((p) => p.id === id);
 }
 
+/**
+ * Fallback: Filter properties from static array
+ */
 export function filterProperties(filters: {
   type?: string;
+  location?: string;
   minPrice?: number;
   maxPrice?: number;
   bedrooms?: number;
@@ -207,6 +386,9 @@ export function filterProperties(filters: {
 }): Property[] {
   return properties.filter((property) => {
     if (filters.type && filters.type !== 'all' && property.type !== filters.type) {
+      return false;
+    }
+    if (filters.location && filters.location !== 'all' && property.city !== filters.location) {
       return false;
     }
     if (filters.minPrice && property.price < filters.minPrice) {
@@ -229,4 +411,56 @@ export function filterProperties(filters: {
     }
     return true;
   });
+}
+/**
+ * Get available categories for a property type
+ */
+export async function getCategoriesByType(type: 'residential' | 'commercial'): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('properties')
+    .select('category')
+    .eq('status', 'available')
+    .eq('type', type);
+
+  if (error) {
+    console.error('Error fetching categories:', error);
+    return [];
+  }
+
+  const categories = Array.from(new Set((data || []).map((p: any) => p.category))).sort() as string[];
+  return categories;
+}
+
+/**
+ * Filter properties by type and category
+ */
+export async function filterPropertiesByTypeAndCategory(
+  type: 'residential' | 'commercial',
+  category?: string
+): Promise<Property[]> {
+  let query = supabase
+    .from('properties')
+    .select('*, property_images (id, image_url, caption, display_order)')
+    .eq('status', 'available')
+    .eq('type', type);
+
+  if (category && category !== 'All') {
+    query = query.eq('category', category);
+  }
+
+  const { data, error } = await query
+    .order('created_at', { ascending: false })
+    .order('display_order', { ascending: true, foreignTable: 'property_images' });
+
+  if (error) {
+    console.error('Error filtering properties:', error);
+    return [];
+  }
+
+  return (data || []).map((property: any) => ({
+    ...property,
+    zipCode: property.zip_code,
+    yearBuilt: property.year_built,
+    image_urls: (property.property_images || []).map((img: PropertyImage) => img.image_url),
+  }));
 }
