@@ -104,7 +104,10 @@ export default function NewProjectPage() {
             <p className="text-charcoal/60">Create a new management project</p>
           </div>
 
-          <ProjectForm onSuccess={() => router.push('/admin/projects')} />
+          <ProjectForm onSuccess={() => {
+            router.push('/admin/projects');
+            router.refresh();
+          }} />
         </div>
       </div>
     </main>
@@ -116,12 +119,15 @@ function ProjectForm({ onSuccess }: { onSuccess: () => void }) {
   const [error, setError] = useState('');
   const [formData, setFormData] = useState({
     title: '',
+    title_ar: '',
     type: 'Residential' as const,
     location: '',
+    location_ar: '',
     city: '',
     state: '',
     size: '',
     description: '',
+    description_ar: '',
     features: '',
     year_completed: '',
     units: '',
@@ -148,12 +154,15 @@ function ProjectForm({ onSuccess }: { onSuccess: () => void }) {
       
       const projectData = {
         title: formData.title,
+        title_ar: formData.title_ar || undefined,
         type: formData.type as 'Residential' | 'Commercial' | 'Mixed-Use',
         location: formData.location,
+        location_ar: formData.location_ar || undefined,
         city: formData.city,
         state: formData.state,
         size: formData.size,
         description: formData.description,
+        description_ar: formData.description_ar || undefined,
         features: formData.features.split(',').map(f => f.trim()).filter(f => f.length > 0),
         year_completed: formData.year_completed ? parseInt(formData.year_completed) : undefined,
         units: formData.units ? parseInt(formData.units) : undefined,
@@ -186,7 +195,7 @@ function ProjectForm({ onSuccess }: { onSuccess: () => void }) {
 
       <div className="grid grid-cols-2 gap-6">
         <div>
-          <label className="block text-charcoal font-medium mb-2">Project Title *</label>
+          <label className="block text-charcoal font-medium mb-2">Project Title (English) *</label>
           <input
             type="text"
             name="title"
@@ -195,6 +204,19 @@ function ProjectForm({ onSuccess }: { onSuccess: () => void }) {
             required
             className="w-full px-4 py-2 border border-light-clay rounded-lg focus:outline-none focus:ring-2 focus:ring-orange"
             placeholder="e.g., Downtown Residences"
+          />
+        </div>
+
+        <div>
+          <label className="block text-charcoal font-medium mb-2">Project Title (Arabic)</label>
+          <input
+            type="text"
+            name="title_ar"
+            value={formData.title_ar}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border border-light-clay rounded-lg focus:outline-none focus:ring-2 focus:ring-orange"
+            placeholder="e.g., مساكن وسط المدينة"
+            dir="rtl"
           />
         </div>
 
@@ -213,7 +235,7 @@ function ProjectForm({ onSuccess }: { onSuccess: () => void }) {
         </div>
 
         <div>
-          <label className="block text-charcoal font-medium mb-2">Location *</label>
+          <label className="block text-charcoal font-medium mb-2">Location (English) *</label>
           <input
             type="text"
             name="location"
@@ -222,6 +244,19 @@ function ProjectForm({ onSuccess }: { onSuccess: () => void }) {
             required
             className="w-full px-4 py-2 border border-light-clay rounded-lg focus:outline-none focus:ring-2 focus:ring-orange"
             placeholder="e.g., Main Street, Downtown"
+          />
+        </div>
+
+        <div>
+          <label className="block text-charcoal font-medium mb-2">Location (Arabic)</label>
+          <input
+            type="text"
+            name="location_ar"
+            value={formData.location_ar}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border border-light-clay rounded-lg focus:outline-none focus:ring-2 focus:ring-orange"
+            placeholder="e.g., الشارع الرئيسي، وسط المدينة"
+            dir="rtl"
           />
         </div>
 
@@ -329,7 +364,7 @@ function ProjectForm({ onSuccess }: { onSuccess: () => void }) {
       </div>
 
       <div>
-        <label className="block text-charcoal font-medium mb-2">Description *</label>
+        <label className="block text-charcoal font-medium mb-2">Description (English) *</label>
         <textarea
           name="description"
           value={formData.description}
@@ -338,6 +373,19 @@ function ProjectForm({ onSuccess }: { onSuccess: () => void }) {
           rows={4}
           className="w-full px-4 py-2 border border-light-clay rounded-lg focus:outline-none focus:ring-2 focus:ring-orange"
           placeholder="Describe the project..."
+        />
+      </div>
+
+      <div>
+        <label className="block text-charcoal font-medium mb-2">Description (Arabic)</label>
+        <textarea
+          name="description_ar"
+          value={formData.description_ar}
+          onChange={handleChange}
+          rows={4}
+          className="w-full px-4 py-2 border border-light-clay rounded-lg focus:outline-none focus:ring-2 focus:ring-orange"
+          placeholder="صف المشروع..."
+          dir="rtl"
         />
       </div>
 

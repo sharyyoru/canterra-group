@@ -157,18 +157,19 @@ export default function AdminProjectsPage() {
             Properties Contact
           </Link>
         </div>
-
-        <Link href="/admin/projects/new" className="btn-primary w-full">
-          + Add New Project
-        </Link>
       </aside>
 
       {/* Main Content */}
       <div className="flex-1 px-8 py-8">
         <div className="container-custom">
-          <div className="mb-8">
-            <h1 className="text-charcoal text-3xl mb-2">Projects Management</h1>
-            <p className="text-charcoal/60">Add, edit, and organize management projects.</p>
+          <div className="mb-8 flex items-center justify-between">
+            <div>
+              <h1 className="text-charcoal text-3xl mb-2">Projects Management</h1>
+              <p className="text-charcoal/60">Add, edit, and organize management projects.</p>
+            </div>
+            <Link href="/admin/projects/new" className="btn-primary whitespace-nowrap">
+              + Add New Project
+            </Link>
           </div>
 
           {/* Filters */}

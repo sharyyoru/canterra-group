@@ -174,7 +174,7 @@ export default function ServicesPage() {
                     <p className="text-charcoal/60 mb-8 leading-relaxed">{getLocalized(service, 'desc', language)}</p>
                     
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {service.features.map((feature, featureIndex) => (
+                      {service.features.map((feature: string, featureIndex: number) => (
                         <li key={`feature-${featureIndex}`} className="flex items-start gap-3 text-charcoal/70 text-sm">
                           <svg className="w-5 h-5 text-orange flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />

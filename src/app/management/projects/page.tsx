@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Navigation } from '@/components/shared/Navigation';
 import { Footer } from '@/components/shared/Footer';
@@ -11,7 +11,7 @@ import { getProjects, getProjectTypes, filterProjects } from '@/lib/projects';
 import { ProjectTypeFilter } from '@/components/management/ProjectTypeFilter';
 import { getProjectsPagePublic, type CMSProjectsPage } from '@/lib/cms';
 
-export default function ProjectsPage() {
+function ProjectsContent() {
   const searchParams = useSearchParams();
   const type = searchParams.get('type');
   const { language } = useLanguage();
@@ -152,5 +152,21 @@ export default function ProjectsPage() {
 
       <Footer variant="management" />
     </>
+  );
+}
+
+export default function ProjectsPage() {
+  return (
+    <Suspense fallback={
+      <>
+        <Navigation variant="management" />
+        <main className="pt-20 min-h-screen flex items-center justify-center">
+          <div className="text-center text-charcoal/60">Loading...</div>
+        </main>
+        <Footer variant="management" />
+      </>
+    }>
+      <ProjectsContent />
+    </Suspense>
   );
 }
